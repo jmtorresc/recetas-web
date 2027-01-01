@@ -1,0 +1,24 @@
+# Coquus Web: guía para trabajar en este proyecto
+
+- Antes de dar algo por terminado: `./comprobar web` en la raíz (o `npm run check` donde estén los navegadores de Playwright). No desactives reglas ni pruebas para que pase.
+- Las llamadas a la API van siempre por `api()` (`src/api/http.ts`), con los tipos de `src/api/types.ts`. `schema.d.ts` no se edita: `npm run api:types`.
+- Las peticiones se lanzan desde un `watch`, un evento o `onMounted`, nunca desde un `computed`: se repetirían con cada cambio de la respuesta.
+- Formularios: `useFormErrors()`, que pone cada error de validación junto a su campo. Lo que no se pueda deshacer, con `ui.confirm()`.
+- Textos en `src/locales/es.json` y `en.json`, con las mismas claves (lo comprueba `locales.spec.ts`). Los mensajes de error los manda ya traducidos la API.
+- Un `code` o un valor de enumerado desconocido no puede romper nada: la API puede añadir otros en `v1` (`../docs/api.md`).
+- Rutas nuevas: en `RouteNamedMap` (`src/router/index.ts`), con carga diferida. En producción la web comparte dominio con la API, así que no pueden empezar por una ruta suya (`/api`, `/oauth`, `/login`, `/cuenta`, `/salir`…). Añádelas también a `ROUTES`, en `src/sw.js`, para que abran sin conexión. La que no sirva de nada sin el servidor lleva `online` en su `meta`.
+- Los ficheros de `public/`, nunca en `/img`, `/css`, `/js` ni `/storage`: en producción son de la API.
+- El service worker (`src/sw.js`) solo existe en la web compilada y no guarda nada de la API. Las pruebas de navegador lo bloquean, salvo `e2e/aplicacion.spec.ts`.
+- Lo que se guarda de una cuenta para leer sin conexión va siempre por `src/api/saved.ts`, y se borra en cuanto puede entrar otra persona: al cerrar la sesión, cuando el servidor dice que ya no la hay y antes de ir a la pantalla de acceso (`auth/store.ts`). Los tokens no se guardan nunca.
+- Un fallo de la red no cierra la sesión ni borra lo guardado; solo lo hace una respuesta del servidor.
+- Si hay conexión lo dice `useConnectionStore()`, no `navigator.onLine`. Lo que cambia algo no se ofrece si `useReadOnly()`, pero lo que ya se está escribiendo no se quita de la pantalla.
+- Abierta sin conexión no hay token (`auth.status` es `offline`): las peticiones fallan al momento sin salir, y recuperar la sesión vuelve a cargar la página. A quien lee una receta se le ofrece; no se le interrumpe.
+- Categorías, etiquetas y fuentes se cambian por `useOrganizeStore()`, que pone el cambio también en las recetas que las llevan. Sin conexión se comparan por `id`: el `slug` cambia con el nombre.
+- El buscador de las recetas guardadas (`search.ts`) sigue las reglas del escritorio y de Android, con los mismos casos de prueba: un cambio va a los tres sitios.
+- Pruebas de componentes: con `render()` y `button()`, de `src/testing/render.ts`. Los flujos completos van en `e2e/`.
+- Sin `style=` en el HTML, `<script>` en línea ni `v-html`: la CSP de producción (`docker/`) los bloquea, y las pruebas de navegador fallan si bloquea algo.
+- Colores, siempre los del tema (`src/plugins/vuetify.ts`), y comprobados en claro y en oscuro.
+- `autofocus` de Vuetify, solo en los diálogos: vuelve a enfocar un momento después y le quita el foco a quien ya escribe en otro campo. En una pantalla, `focus()` al montarla.
+- Los días sin hora (`2026-12-24`) son los de quien mira: `isoDay()` y `dayText()` (`src/lib/day.ts`), nunca `toISOString()` ni `new Date('2026-12-24')`.
+- Un enlace que solo cambia la consulta de la dirección (categorías, etiquetas, favoritas) necesita sus propios `:active` y `:aria-current`: el router no la mira.
+- Accesibilidad: cada pantalla nueva entra en `e2e/accesibilidad.spec.ts`. Un botón dentro de un `v-text-field` necesita `@click.stop`, porque el campo anula los clics que le llegan.

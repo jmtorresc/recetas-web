@@ -1,0 +1,103 @@
+/* Ajustes globales sobre Vuetify (Material 3). */
+:root {
+  /* La del sistema: no se descarga ninguna. La tipografía propia se decide en la tarjeta #15 */
+  --v-font-body: system-ui, -apple-system, 'Adwaita Sans', 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+}
+
+html,
+body {
+  font-family: var(--v-font-body);
+}
+
+/* En la capa base de Vuetify, para que sus clases de margen sigan mandando */
+@layer vuetify-core {
+  h1,
+  h2,
+  h3,
+  p {
+    margin: 0;
+  }
+}
+
+:focus-visible {
+  outline: 3px solid rgb(var(--v-theme-accent));
+  outline-offset: 2px;
+}
+
+/* Los campos de Vuetify ya señalan el foco en su borde, y un diálogo recién abierto se ve solo */
+.v-field input:focus-visible,
+.v-field textarea:focus-visible,
+.v-overlay__content:focus-visible {
+  outline: none;
+}
+
+/* Títulos y frases que se cortan a un número de líneas */
+.clamp-2 {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+/* El cambio de pantalla (src/router/transitions.ts). Mientras dura, se puede seguir pulsando */
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-group(*) {
+  animation-duration: 0.22s;
+}
+::view-transition-group(recipe-cover) {
+  overflow: clip;
+  border-radius: 28px;
+  animation-duration: 0.38s;
+  animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+::view-transition-old(recipe-cover),
+::view-transition-new(recipe-cover) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* La foto pasa por debajo de las barras */
+.v-app-bar {
+  view-transition-name: app-bar;
+}
+.v-bottom-navigation {
+  view-transition-name: bottom-bar;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* Al imprimir queda solo la receta, en negro sobre blanco aunque se esté usando el tema oscuro */
+@media print {
+  .v-application {
+    --v-theme-background: 255, 255, 255;
+    --v-theme-surface: 255, 255, 255;
+    --v-theme-surface-variant: 255, 255, 255;
+    --v-theme-on-background: 0, 0, 0;
+    --v-theme-on-surface: 0, 0, 0;
+    --v-theme-on-surface-variant: 0, 0, 0;
+    --v-theme-primary: 0, 0, 0;
+    --v-theme-secondary: 0, 0, 0;
+    --v-border-color: 0, 0, 0;
+    font-size: 11pt;
+  }
+  .v-app-bar,
+  .v-navigation-drawer,
+  .v-bottom-navigation,
+  .v-overlay,
+  .no-print {
+    display: none !important;
+  }
+  .v-main {
+    padding: 0 !important;
+  }
+}

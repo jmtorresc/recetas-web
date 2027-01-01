@@ -1,0 +1,67 @@
+# Plantilla que rellena la imagen de nginx al arrancar (variables RECETAS_*).
+
+# Registro sin la consulta: la vuelta de OAuth (/auth/callback?code=…&state=…) no se escribe
+map $request_uri $request_path {
+    "~^(?<path>[^?]*)" $path;
+}
+log_format recetas '"$request_method $request_path $server_protocol" $status $body_bytes_sent $request_time';
+
+server {
+    listen 8080 default_server;
+    server_name _;
+    root /usr/share/nginx/html;
+    charset utf-8;
+    access_log /dev/stdout recetas;
+    # Detrás hay un proxy con otro puerto: las redirecciones, relativas
+    absolute_redirect off;
+
+    # Sin 'unsafe-inline': los estilos del tema de Vuetify llevan un nonce distinto en cada petición
+    set $csp "default-src 'none'; script-src 'self'; style-src 'self' 'nonce-$request_id'; img-src 'self' data: blob: ${RECETAS_API_URL}; connect-src 'self' ${RECETAS_API_URL}; font-src 'self'; manifest-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'";
+    include /etc/nginx/snippets/cabeceras.conf;
+
+    location = /healthz {
+        access_log off;
+        default_type text/plain;
+        return 200 "ok";
+    }
+
+    location = /config.js {
+        default_type text/javascript;
+        add_header Cache-Control "no-store" always;
+        include /etc/nginx/snippets/cabeceras.conf;
+        return 200 'window.__RECETAS_CONFIG__ = {"apiUrl":"${RECETAS_API_URL}","clientId":"${RECETAS_CLIENT_ID}"};';
+    }
+
+    # El navegador lo pide de vez en cuando para saber si hay otra versión
+    location = /sw.js {
+        add_header Cache-Control "no-cache" always;
+        include /etc/nginx/snippets/cabeceras.conf;
+    }
+
+    location = /manifest.webmanifest {
+        default_type application/manifest+json;
+    }
+
+    # Llevan un resumen de su contenido en el nombre: no cambian nunca. Sin «always», para que un 404 no
+    # se quede guardado
+    location /assets/ {
+        add_header Cache-Control "public, max-age=31536000, immutable";
+        include /etc/nginx/snippets/cabeceras.conf;
+        try_files $uri =404;
+    }
+
+    location ~ /\. {
+        return 404;
+    }
+
+    # Aplicación de una sola página: lo que no es un fichero lo resuelve la web
+    location / {
+        try_files $uri /index.html;
+    }
+
+    location = /index.html {
+        add_header Cache-Control "no-store" always;
+        include /etc/nginx/snippets/cabeceras.conf;
+        sub_filter '__CSP_NONCE__' '$request_id';
+    }
+}
