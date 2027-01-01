@@ -340,7 +340,17 @@
     "genericTitle": "Something went wrong",
     "generic": "It could not be completed. Please try again.",
     "tooMany": "Too many requests in a row. Wait {n} second. | Too many requests in a row. Wait {n} second. | Too many requests in a row. Wait {n} seconds.",
-    "notFoundTitle": "This page does not exist",
+    "notFoundCode": "Error 404",
+    "notFoundTitle": "This dish is not on the menu",
+    "excuses": {
+      "0": "Someone may have eaten it before you got here.",
+      "1": "We looked in the fridge, in the pantry and under the oven. Nothing.",
+      "2": "It must have stuck to the pan.",
+      "3": "This link is missing a letter, or has a pinch too much salt.",
+      "4": "It was one of grandma's recipes, and grandma is not telling.",
+      "5": "The blueberry that knew has rolled away."
+    },
+    "anotherExcuse": "Another excuse",
     "notFound": "The link may be misspelt, or the recipe may be gone.",
     "offlineSaved": "See the saved recipes",
     "onlineAgain": "You are back online. Connect to see every recipe.",

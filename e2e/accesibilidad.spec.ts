@@ -72,7 +72,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await comeBack()
 
     await page.goto('/no-existe')
-    await expect(page.getByText('Esta página no existe')).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Este plato no está en la carta' })).toBeVisible()
     await check(page, 'página que no existe')
   })
 

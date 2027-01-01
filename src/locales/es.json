@@ -340,7 +340,17 @@
     "genericTitle": "Algo ha fallado",
     "generic": "No se ha podido completar. Inténtalo de nuevo.",
     "tooMany": "Demasiadas peticiones seguidas. Espera {n} segundo. | Demasiadas peticiones seguidas. Espera {n} segundo. | Demasiadas peticiones seguidas. Espera {n} segundos.",
-    "notFoundTitle": "Esta página no existe",
+    "notFoundCode": "Error 404",
+    "notFoundTitle": "Este plato no está en la carta",
+    "excuses": {
+      "0": "Puede que alguien se lo haya comido antes de que llegaras.",
+      "1": "Hemos mirado en la nevera, en la despensa y debajo del horno. Nada.",
+      "2": "Se nos habrá quedado pegado a la sartén.",
+      "3": "A este enlace le falta una letra o le sobra sal.",
+      "4": "Era una receta de la abuela, y la abuela no suelta prenda.",
+      "5": "El arándano que lo sabía se ha ido rodando."
+    },
+    "anotherExcuse": "Otra excusa",
     "notFound": "Puede que el enlace esté mal escrito o que la receta ya no esté.",
     "offlineSaved": "Ver las recetas guardadas",
     "onlineAgain": "Ya hay conexión. Conecta para ver todas las recetas.",

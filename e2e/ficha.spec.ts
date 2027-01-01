@@ -156,7 +156,11 @@ test('comparte el enlace y se imprime solo la receta', async ({ page, context })
 test('una receta que ya no está lo dice, y sin red se puede reintentar o esperar', async ({ page }) => {
   const api = await mockApi(page)
   await page.goto(recipePath(9))
-  await expect(page.getByText('Esta página no existe')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Este plato no está en la carta' })).toBeVisible()
+  const excuse = page.locator('.not-found__excuse')
+  const first = await excuse.textContent()
+  await page.getByRole('button', { name: 'Otra excusa' }).click()
+  await expect(excuse).not.toHaveText(first ?? '')
 
   await page.goto('/recetas')
   await expect(page.getByRole('article')).toHaveCount(24)
