@@ -1,4 +1,5 @@
 <script setup lang="ts">
+// El servidor tiene la misma página para sus direcciones (Api/resources/views/errors/404.blade.php): un cambio va a las dos
 import { mdiChefHat } from '@mdi/js'
 import { ref } from 'vue'
 
@@ -91,8 +92,12 @@ const excuse = ref(Math.floor(Math.random() * EXCUSES))
 .not-found__leaf {
   fill: rgb(var(--v-theme-secondary));
 }
+/* El borde lo separa del «4» cuando le pasa por delante */
 .not-found__berry circle {
   fill: rgb(var(--v-theme-primary));
+  stroke: rgb(var(--v-theme-background));
+  stroke-width: 2.5;
+  paint-order: stroke;
 }
 .not-found__berry path {
   fill: rgb(var(--v-theme-surface));
