@@ -2,9 +2,15 @@
 
 Aplicación web de Coquus: Vue 3, Vuetify 4 (Material 3), Pinia, vue-router y vue-i18n, en español e inglés. Habla con la API y entra con OAuth 2 (Authorization Code + PKCE).
 
+Coquus es un recetario para una casa: las recetas con sus ingredientes, pasos y fotos, para consultarlas y cocinar con ellas. Tiene tres aplicaciones, las tres software libre: [Android](https://github.com/jmtorresc/recetas-android), [GNOME](https://github.com/jmtorresc/recetas-desktop) y [web](https://github.com/jmtorresc/recetas-web). Todas se conectan a un servidor de Coquus, cuyo código no es público.
+
+## Repositorios
+
+Este es uno de los cuatro repositorios de Coquus: el del servidor (`recetas-server`: API, despliegue y documentación, no público) y uno por aplicación. Para desarrollar, este se clona dentro del repositorio del servidor con el nombre `Web`, junto a `Desktop` y `Android`. Las rutas `docs/…`, `Api/…`, `marca/…` y `./comprobar` que aparecen en este documento y en los comentarios del código se refieren a esa disposición: son del servidor. Los cambios de esta aplicación se confirman y se suben aquí; la despliega el servidor, que la construye desde su clon.
+
 ## Desarrollo
 
-`docker compose up -d`, en la raíz, la sirve en http://localhost:5174 con recarga al guardar. La primera vez tarda un poco más, porque instala las dependencias.
+`docker compose up -d`, en el repositorio del servidor, la sirve en http://localhost:5174 con recarga al guardar. La primera vez tarda un poco más, porque instala las dependencias.
 
 También funciona fuera de Docker con Node 24 o posterior. Con el servicio `web` parado, porque los dos usan el mismo puerto:
 
@@ -57,7 +63,7 @@ Las pruebas de navegador usan una API simulada (`e2e/api.ts`), así que no neces
 
 **Listado.** La búsqueda, la categoría, la etiqueta, las favoritas, el orden y la página están en la dirección, de modo que cada vista se puede enlazar y se puede volver atrás. Inicio y el recetario son la misma pantalla: al buscar, el buscador sube y deja sitio a las recetas.
 
-**Ficha.** Las raciones elegidas y lo que se va marcando se guardan en el navegador medio día, y se descartan si la receta cambia (`progress.ts`). Una línea de ingrediente solo se reescribe para otras raciones si el resultado es seguro (`scale.ts`, con las reglas de [docs/modelo-datos.md](../docs/modelo-datos.md#recalcular-las-raciones)). El modo cocina es la misma pantalla con `?paso=` en la dirección: con «atrás» se cierra, y al recargar se sigue por donde iba. Mientras está abierto, la pantalla no se apaga. Las fotos se amplían igual, con `?foto=`.
+**Ficha.** Las raciones elegidas y lo que se va marcando se guardan en el navegador medio día, y se descartan si la receta cambia (`progress.ts`). Una línea de ingrediente solo se reescribe para otras raciones si el resultado es seguro (`scale.ts`, con las reglas de `docs/modelo-datos.md`). El modo cocina es la misma pantalla con `?paso=` en la dirección: con «atrás» se cierra, y al recargar se sigue por donde iba. Mientras está abierto, la pantalla no se apaga. Las fotos se amplían igual, con `?foto=`.
 
 **Editor.** Cada ingrediente se escribe tal cual («200 g de harina») y la API lo entiende al salir de la línea (`POST /ingredients/parse`): debajo se ve la cantidad, la unidad y el ingrediente, que se pueden corregir sin tocar el texto. Los grupos son una fila más de la lista, y cada línea pertenece al último que tiene encima (`form.ts`). Se pueden pegar listas enteras. Lo que se escribe queda en el navegador por si la pestaña se cierra (`draft.ts`). Si otra persona ha cambiado la receta mientras tanto, se pregunta antes de guardar encima. Al crear una receta el identificador lo elige la web, así que repetir un guardado que falló a medias no la duplica.
 
@@ -102,4 +108,18 @@ En [`docker/`](docker) están la configuración de nginx y las cabeceras de segu
 
 Cada compilación lleva su propia versión del service worker. Al publicar otra, el navegador descarga en segundo plano solo los ficheros que cambian, y entra al recargar. Las pestañas abiertas siguen con la suya, que se conserva hasta la siguiente versión.
 
-Cómo se despliega: [docs/despliegue.md](../docs/despliegue.md).
+## Publicar un cambio
+
+1. `./comprobar web`, en el repositorio del servidor. Si cambia el contrato de la API, antes `npm run api:types`.
+2. Commit y subida, en este repositorio:
+
+```bash
+git commit -am "…"
+git push origin main
+```
+
+3. Despliegue, desde el repositorio del servidor. Si el cambio usa algo nuevo de la API, el servidor se sube antes y los dos van en el mismo despliegue (`docs/despliegue.md`, «Desplegar una versión»):
+
+```bash
+ssh jamonete.com "www/recetas/deploy/desplegar.sh $(git rev-parse origin/main) $(git -C Web rev-parse origin/main)"
+```

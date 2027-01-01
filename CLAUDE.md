@@ -1,6 +1,7 @@
 # Coquus Web: guía para trabajar en este proyecto
 
-- Antes de dar algo por terminado: `./comprobar web` en la raíz (o `npm run check` donde estén los navegadores de Playwright). No desactives reglas ni pruebas para que pase.
+- **Repositorio:** esto es `recetas-web` (público), clonado en `Web/` dentro del servidor (`recetas-server`, privado), que es la carpeta de arriba: `../docs`, `../Api`, `../marca` y `./comprobar` son suyos. Los cambios de aquí se confirman y se suben aquí (`git -C Web …`), nunca desde la raíz. Un cambio que toca también la API son dos commits, uno en cada repositorio, y el del servidor se sube y se despliega antes. Pasos en `README.md`, «Publicar un cambio»: la despliega el servidor con `deploy/desplegar.sh`. No cambies el correo de git de este clon (el `noreply` de GitHub): el repositorio es público.
+- Antes de dar algo por terminado: `./comprobar web` en la raíz del servidor (`..`) (o `npm run check` donde estén los navegadores de Playwright). No desactives reglas ni pruebas para que pase.
 - Las llamadas a la API van siempre por `api()` (`src/api/http.ts`), con los tipos de `src/api/types.ts`. `schema.d.ts` no se edita: `npm run api:types`.
 - Las peticiones se lanzan desde un `watch`, un evento o `onMounted`, nunca desde un `computed`: se repetirían con cada cambio de la respuesta.
 - Formularios: `useFormErrors()`, que pone cada error de validación junto a su campo. Lo que no se pueda deshacer, con `ui.confirm()`.
